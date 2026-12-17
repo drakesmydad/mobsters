@@ -352,31 +352,37 @@ describe('offline catch-up', () => {
     const state = playing();
     state.energy = 0;
     state.lastTick = 0;
-    applyTime(state, 12_000);
+    applyTime(state, 4_000);
     expect(state.energy).toBe(4);
-    expect(regenIntervals(state).energy).toBe(3_000);
+    expect(regenIntervals(state).energy).toBe(1_000);
     expect(PACE_MS.classic.energy).toBe(250_000);
 
     const partial = playing();
     partial.energy = 2;
     partial.lastTick = 0;
-    applyTime(partial, 1_500);
+    applyTime(partial, 400);
     expect(partial.energy).toBe(2);
-    expect(timeUntil(partial, 'energy')).toBe(1_500);
-    expect(formatEnergyRemain(1_500)).toBe('1.5s');
-    expect(formatEnergyRemain(3_000)).toBe('3.0s');
+    expect(timeUntil(partial, 'energy')).toBe(600);
+    expect(formatEnergyRemain(600)).toBe('0.6s');
+    expect(formatEnergyRemain(1_000)).toBe('1.0s');
 
     const soldato = playing();
     soldato.classId = 'soldato';
     soldato.energy = 0;
     soldato.lastTick = 0;
-    applyTime(soldato, 2_700);
+    applyTime(soldato, 900);
     expect(soldato.energy).toBe(1);
-    expect(regenIntervals(soldato).energy).toBe(2_700);
+    expect(regenIntervals(soldato).energy).toBe(900);
+
+    const renegade = playing();
+    renegade.classId = 'renegade';
+    expect(regenIntervals(renegade).energy).toBe(Math.round(1_000 * 0.96));
+    expect(regenIntervals(renegade).stamina).toBe(Math.round(25_000 * 0.96));
+    expect(regenIntervals(renegade).health).toBe(Math.round(15_000 * 0.96));
 
     const nightowl = playing();
     nightowl.classId = 'nightowl';
-    expect(regenIntervals(nightowl).energy).toBe(3_000);
+    expect(regenIntervals(nightowl).energy).toBe(1_000);
     expect(regenIntervals(nightowl).health).toBe(Math.round(15_000 * 0.9));
 
     const mogul = playing();

@@ -593,11 +593,12 @@ export function renderModal(state: GameState, ui: UiState): string {
   const classic = PACE_MS.classic;
   const quick = PACE_MS.fast;
   const soldatoEnergy = Math.round(quick.energy * 0.9);
+  const renegadeEnergy = Math.round(quick.energy * 0.96);
   return `
     <div class="scrim" data-act="close">
       <div class="sheet" data-act="sheet">
         <h2>Settings</h2>
-        <p class="hint">Fast Solo refills +1 energy every ${formatPace(quick.energy)}. Soldato still does that 10% faster (${formatPace(soldatoEnergy)}). Stamina every ${formatPace(quick.stamina)}, health every ${formatPace(quick.health)}, turf every ${formatPace(quick.income)}. Classic 2008 keeps the slow clock: energy ${formatPace(classic.energy)}. Catch-up stops at 12 hours.</p>
+        <p class="hint">Fast Solo refills +1 energy every ${formatPace(quick.energy)}. Soldato still does that 10% faster (${formatPace(soldatoEnergy)}). Renegade regens 4% faster (${formatPace(renegadeEnergy)}). Stamina every ${formatPace(quick.stamina)}, health every ${formatPace(quick.health)}, turf every ${formatPace(quick.income)}. Classic 2008 keeps the slow clock: energy ${formatPace(classic.energy)}. Catch-up stops at 12 hours.</p>
         <div class="btnrow">
           <button type="button" class="btn ${fast ? '' : 'ghost'}" data-act="pace" data-id="fast">Fast Solo</button>
           <button type="button" class="btn ${fast ? 'ghost' : ''}" data-act="pace" data-id="classic">Classic 2008</button>

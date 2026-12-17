@@ -16,7 +16,7 @@ Start with $2,000, 100 HP, 5 energy, 3 stamina, attack 1, defense 1, and 6 skill
 
 Classes, from the 2008–09 writeups: Nightowl heals 10% faster, Soldato regains energy 10% faster, Mogul earns 10% more turf income, Renegade gets +4% income and 4% faster regen.
 
-Fast Solo (default): +1 energy / 3s, +1 stamina / 25s, +1 health / 15s, turf every 3:00. Soldato multiplies the energy interval by 0.9 (2.7s). Nightowl multiplies healing by 0.9. Renegade multiplies regen by 0.96. Classic 2008 keeps the original slow clock (energy about every 4:10) and is not rescaled when Fast Solo energy changes. Returning to the game catches up at most 12 hours. The save key stays `mobsters.v1`.
+Fast Solo (default): +1 energy / 1s, +1 stamina / 25s, +1 health / 15s, turf every 3:00. Soldato multiplies the energy interval by 0.9 (0.9s). Nightowl multiplies healing by 0.9. Renegade multiplies regen by 0.96 (energy every 0.96s). Classic 2008 keeps the original slow clock (energy about every 4:10) and is not rescaled when Fast Solo energy changes. Returning to the game catches up at most 12 hours. The save key stays `mobsters.v1`.
 
 ## Solo crew
 

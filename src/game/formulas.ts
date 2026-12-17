@@ -5,13 +5,13 @@ import type { GameState, Item, Mission, Pace, Rival } from './types';
 export const HOSPITAL_HP = 20;
 
 /**
- * Fast Solo energy is 3s per point. Stamina, health, and turf stay on the
+ * Fast Solo energy is 1s per point. Stamina, health, and turf stay on the
  * previous fast clock. Classic 2008 is the original slow set and is not
  * rescaled when Fast Solo energy changes. Class perks multiply these bases:
- * Soldato energy ×0.9, Nightowl health ×0.9, Renegade regen ×0.96.
+ * Soldato energy ×0.9 (0.9s), Nightowl health ×0.9, Renegade regen ×0.96 (0.96s).
  */
 export const PACE_MS: Record<Pace, { energy: number; stamina: number; health: number; income: number }> = {
-  fast: { energy: 3_000, stamina: 25_000, health: 15_000, income: 180_000 },
+  fast: { energy: 1_000, stamina: 25_000, health: 15_000, income: 180_000 },
   classic: { energy: 250_000, stamina: 250_000, health: 150_000, income: 1_800_000 },
 };
 
@@ -31,17 +31,17 @@ export function formatRemain(ms: number): string {
   return `${minutes}:${rest.toString().padStart(2, '0')}`;
 }
 
-/** Short label for a pace interval: "3s", "2.7s", or "4:10". */
+/** Short label for a pace interval: "1s", "0.9s", "0.96s", or "4:10". */
 export function formatPace(ms: number): string {
   const seconds = ms / 1000;
   if (seconds < 60) {
-    const rounded = Math.round(seconds * 10) / 10;
+    const rounded = Math.round(seconds * 100) / 100;
     return `${rounded}s`;
   }
   return formatRemain(ms);
 }
 
-/** Live energy countdown. Tenths keep a 3s timer readable as it steps. */
+/** Live energy countdown. Tenths keep a 1s timer readable as it steps. */
 export function formatEnergyRemain(ms: number): string {
   const seconds = Math.max(0, ms) / 1000;
   if (seconds >= 10) return formatRemain(ms);
