@@ -204,5 +204,5 @@ export function mount(root: HTMLElement): void {
     } else {
       paintHud();
     }
-  }, 500);
+  }, 100);
 }

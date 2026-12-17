@@ -5,6 +5,8 @@ import {
   bountyCost,
   economy,
   fightingSlots,
+  formatEnergyRemain,
+  formatPace,
   formatRemain,
   hospitalFee,
   loadout,
@@ -90,7 +92,7 @@ export function hudPatch(state: GameState): { text: Record<string, string>; bars
       hp: `${state.health}/${state.maxHealth}`,
       'hp-time': healthIn === null ? 'FULL' : formatRemain(healthIn),
       en: `${state.energy}/${state.maxEnergy}`,
-      'en-time': energyIn === null ? 'FULL' : formatRemain(energyIn),
+      'en-time': energyIn === null ? 'FULL' : formatEnergyRemain(energyIn),
       st: `${state.stamina}/${state.maxStamina}`,
       'st-time': staminaIn === null ? 'FULL' : formatRemain(staminaIn),
       crew: String(state.crew.length),
@@ -157,7 +159,7 @@ export function renderHud(state: GameState): string {
       <div class="meter">
         <div class="meter-top"><span>EN</span>${live('en', t.en, 'b')}</div>
         <div class="bar en"><span data-bar="en" style="width:${b.en}"></span></div>
-        <div class="meter-sub">${live('en-time', t['en-time'])}</div>
+        <div class="meter-sub energy-tick">${live('en-time', t['en-time'])}</div>
       </div>
       <div class="meter">
         <div class="meter-top"><span>STA</span>${live('st', t.st, 'b')}</div>
@@ -590,17 +592,17 @@ export function renderModal(state: GameState, ui: UiState): string {
   const fast = state.pace === 'fast';
   const classic = PACE_MS.classic;
   const quick = PACE_MS.fast;
-  const fmt = (ms: number) => formatRemain(ms);
+  const soldatoEnergy = Math.round(quick.energy * 0.9);
   return `
     <div class="scrim" data-act="close">
       <div class="sheet" data-act="sheet">
         <h2>Settings</h2>
-        <p class="hint">Fast Solo is the default: energy and stamina about every ${fmt(quick.energy)}, health every ${fmt(quick.health)}, turf every ${fmt(quick.income)}. Classic 2008 is ten times slower. Your class still speeds its specialty. Coming back later catches up to 12 hours.</p>
+        <p class="hint">Fast Solo refills +1 energy every ${formatPace(quick.energy)}. Soldato still does that 10% faster (${formatPace(soldatoEnergy)}). Stamina every ${formatPace(quick.stamina)}, health every ${formatPace(quick.health)}, turf every ${formatPace(quick.income)}. Classic 2008 keeps the slow clock: energy ${formatPace(classic.energy)}. Catch-up stops at 12 hours.</p>
         <div class="btnrow">
           <button type="button" class="btn ${fast ? '' : 'ghost'}" data-act="pace" data-id="fast">Fast Solo</button>
           <button type="button" class="btn ${fast ? 'ghost' : ''}" data-act="pace" data-id="classic">Classic 2008</button>
         </div>
-        <p class="fine">Classic pace: energy ${fmt(classic.energy)}, stamina ${fmt(classic.stamina)}, health ${fmt(classic.health)}, turf ${fmt(classic.income)}.</p>
+        <p class="fine">Classic pace: energy ${formatPace(classic.energy)}, stamina ${formatPace(classic.stamina)}, health ${formatPace(classic.health)}, turf ${formatPace(classic.income)}.</p>
         <button type="button" class="btn ghost" data-act="reset-ask">New family</button>
         <button type="button" class="btn ghost" data-act="close">Close</button>
       </div>

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { applyTime, buyProperty, deposit, doMission, fight, heal, placeBounty, withdraw } from '../src/game/actions';
 import { ITEMS, ITEMS_BY_ID, MISSIONS, MISSIONS_BY_ID, PROPS_BY_ID } from '../src/game/content';
 import {
+  PACE_MS,
   autoEquip,
   fightingSlots,
+  formatEnergyRemain,
   grossIncome,
   hospitalFee,
   loadout,
@@ -11,6 +13,7 @@ import {
   openPlots,
   propertyPrice,
   regenIntervals,
+  timeUntil,
   xpToNext,
 } from '../src/game/formulas';
 import { loadGame, SAVE_KEY, saveGame, type StorageLike } from '../src/game/save';
@@ -349,16 +352,32 @@ describe('offline catch-up', () => {
     const state = playing();
     state.energy = 0;
     state.lastTick = 0;
-    applyTime(state, 100_000);
+    applyTime(state, 12_000);
     expect(state.energy).toBe(4);
+    expect(regenIntervals(state).energy).toBe(3_000);
+    expect(PACE_MS.classic.energy).toBe(250_000);
+
+    const partial = playing();
+    partial.energy = 2;
+    partial.lastTick = 0;
+    applyTime(partial, 1_500);
+    expect(partial.energy).toBe(2);
+    expect(timeUntil(partial, 'energy')).toBe(1_500);
+    expect(formatEnergyRemain(1_500)).toBe('1.5s');
+    expect(formatEnergyRemain(3_000)).toBe('3.0s');
 
     const soldato = playing();
     soldato.classId = 'soldato';
     soldato.energy = 0;
     soldato.lastTick = 0;
-    applyTime(soldato, 22_500);
+    applyTime(soldato, 2_700);
     expect(soldato.energy).toBe(1);
-    expect(regenIntervals(soldato).energy).toBe(22_500);
+    expect(regenIntervals(soldato).energy).toBe(2_700);
+
+    const nightowl = playing();
+    nightowl.classId = 'nightowl';
+    expect(regenIntervals(nightowl).energy).toBe(3_000);
+    expect(regenIntervals(nightowl).health).toBe(Math.round(15_000 * 0.9));
 
     const mogul = playing();
     mogul.classId = 'mogul';

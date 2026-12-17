@@ -177,7 +177,8 @@ button {
 .meter.alert { border-color: var(--red-2); background: rgba(157, 36, 51, 0.25); }
 .meter-top { font-size: 11px; justify-content: space-between; }
 .meter-top span { letter-spacing: 0.08em; color: var(--muted); }
-.meter-sub { font-size: 10px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.meter-sub { font-size: 12px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.energy-tick { color: var(--en); }
 .meter .bar { margin-top: 4px; }
 
 .econ { margin-top: 7px; font-size: 12px; gap: 6px; }
