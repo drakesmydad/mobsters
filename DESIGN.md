@@ -12,7 +12,7 @@ Thumb targets are full-width buttons, at least 44px. Bottom nav: Missions, Fight
 
 ## Progression
 
-Start with $2,000, 100 HP, 5 energy, 3 stamina, attack 1, defense 1, and 6 skill points. XP to the next level is `round(12 × level^1.7)`. A level refills health, energy, and stamina and grants 6 more points. One point buys +1 attack, defense, max health, max energy, or max stamina.
+Start with $2,000, 100 HP, 5 energy, 3 stamina, attack 1, defense 1, and 6 skill points. XP to the next level is `round(12 × level^1.7)`. Fast Solo pays 10× XP from missions and fight wins, including hit-list fights. Classic 2008 keeps the original XP. A single payout can cross several levels: leftover XP carries, every level grants 6 skill points, and the last level-up refills health, energy, and stamina. One point buys +1 attack, defense, max health, max energy, or max stamina.
 
 Classes, from the 2008–09 writeups: Nightowl heals 10% faster, Soldato regains energy 10% faster, Mogul earns 10% more turf income, Renegade gets +4% income and 4% faster regen.
 

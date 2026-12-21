@@ -52,6 +52,14 @@ export function xpToNext(level: number): number {
   return Math.round(12 * Math.pow(Math.max(1, level), 1.7));
 }
 
+/** Fast Solo pays 10× XP. Classic 2008 keeps the original amounts. Losses are not multiplied. */
+export const FAST_XP_MULT = 10;
+
+export function xpGain(state: GameState, base: number): number {
+  if (base <= 0) return base;
+  return state.pace === 'fast' ? base * FAST_XP_MULT : base;
+}
+
 export function fightingSlots(crewCount: number, level: number): number {
   return Math.min(Math.max(0, crewCount), 5 * Math.max(0, level));
 }

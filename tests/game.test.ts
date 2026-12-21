@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyTime, buyProperty, deposit, doMission, fight, heal, placeBounty, withdraw } from '../src/game/actions';
+import { applyTime, buyProperty, deposit, doMission, fight, grantXp, heal, placeBounty, withdraw } from '../src/game/actions';
 import { ITEMS, ITEMS_BY_ID, MISSIONS, MISSIONS_BY_ID, PROPS_BY_ID } from '../src/game/content';
 import {
   PACE_MS,
@@ -14,6 +14,7 @@ import {
   propertyPrice,
   regenIntervals,
   timeUntil,
+  xpGain,
   xpToNext,
 } from '../src/game/formulas';
 import { loadGame, SAVE_KEY, saveGame, type StorageLike } from '../src/game/save';
@@ -301,8 +302,9 @@ describe('missions', () => {
     const mugging = doMission(state, 'back-alley', zero());
     expect(mugging.success).toBe(true);
     expect(state.cash).toBe(2000 + 850);
-    expect(state.xp).toBe(2);
-    expect(state.energy).toBe(0);
+    expect(state.level).toBe(2);
+    expect(state.xp).toBe(8);
+    expect(state.energy).toBe(state.maxEnergy);
 
     const rich = playing();
     rich.inventory['flick-knife'] = 1;
@@ -314,8 +316,9 @@ describe('missions', () => {
     const job = doMission(petty, 'petty', zero());
     expect(job.success).toBe(true);
     expect(petty.cash).toBe(2040);
-    expect(petty.xp).toBe(3);
-    expect(petty.energy).toBe(3);
+    expect(petty.level).toBe(2);
+    expect(petty.xp).toBe(18);
+    expect(petty.energy).toBe(petty.maxEnergy);
 
     const miss = playing();
     const before = miss.cash;
@@ -454,5 +457,76 @@ describe('level curve', () => {
     expect(xpToNext(1)).toBe(12);
     expect(xpToNext(5)).toBeGreaterThan(xpToNext(1));
     expect(xpToNext(10)).toBeGreaterThan(xpToNext(5));
+  });
+});
+
+describe('XP pace', () => {
+  it('pays 10× mission and fight XP in Fast Solo and keeps Classic at the base amount', () => {
+    const fast = playing();
+    fast.pace = 'fast';
+    expect(xpGain(fast, 3)).toBe(30);
+    doMission(fast, 'petty', zero());
+    expect(fast.level).toBe(2);
+    expect(fast.xp).toBe(18);
+
+    const classic = playing();
+    classic.pace = 'classic';
+    expect(xpGain(classic, 3)).toBe(3);
+    doMission(classic, 'petty', zero());
+    expect(classic.xp).toBe(3);
+    expect(classic.level).toBe(1);
+
+    const fightFast = playing();
+    fightFast.pace = 'fast';
+    fightFast.level = 5;
+    fightFast.xp = 0;
+    fightFast.stamina = 1;
+    fightFast.health = 100;
+    const mark = rival({ level: 5, cash: 0 });
+    fightFast.rivals = [mark];
+    const won = fight(fightFast, mark.id, zero());
+    expect(won.fight?.xpDelta).toBe(100);
+    expect(fightFast.xp).toBe(100);
+
+    const fightClassic = playing();
+    fightClassic.pace = 'classic';
+    fightClassic.level = 5;
+    fightClassic.xp = 0;
+    fightClassic.stamina = 1;
+    fightClassic.health = 100;
+    const classicMark = rival({ level: 5, cash: 0 });
+    fightClassic.rivals = [classicMark];
+    const classicWin = fight(fightClassic, classicMark.id, zero());
+    expect(classicWin.fight?.xpDelta).toBe(10);
+    expect(fightClassic.xp).toBe(10);
+  });
+
+  it('carries overflow XP across several level-ups and awards every skill point', () => {
+    const state = playing();
+    state.level = 1;
+    state.xp = 0;
+    state.skillPoints = 0;
+    state.health = 8;
+    state.energy = 0;
+    state.stamina = 0;
+    const grant = xpToNext(1) + xpToNext(2) + xpToNext(3) + 7;
+    expect(grantXp(state, grant)).toBe(3);
+    expect(state.level).toBe(4);
+    expect(state.xp).toBe(7);
+    expect(state.xp).toBeLessThan(xpToNext(state.level));
+    expect(state.skillPoints).toBe(18);
+    expect(state.health).toBe(state.maxHealth);
+    expect(state.energy).toBe(state.maxEnergy);
+    expect(state.stamina).toBe(state.maxStamina);
+
+    let need = 5;
+    for (let level = 1; level <= 45; level += 1) need += xpToNext(level);
+    state.level = 1;
+    state.xp = 0;
+    state.skillPoints = 0;
+    expect(grantXp(state, need)).toBe(45);
+    expect(state.level).toBe(46);
+    expect(state.xp).toBe(5);
+    expect(state.skillPoints).toBe(270);
   });
 });

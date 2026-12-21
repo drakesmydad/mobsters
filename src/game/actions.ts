@@ -18,6 +18,7 @@ import {
   totalUpkeep,
   winChance,
   withinBountyRange,
+  xpGain,
   xpToNext,
 } from './formulas';
 import { cleanName, makeCrew, rivalName, uid } from './names';
@@ -33,7 +34,7 @@ export function grantXp(state: GameState, amount: number): number {
   state.xp += amount;
   let gained = 0;
   let guard = 0;
-  while (state.xp >= xpToNext(state.level) && guard < 40) {
+  while (state.xp >= xpToNext(state.level) && guard < 500) {
     state.xp -= xpToNext(state.level);
     state.level += 1;
     state.skillPoints += 6;
@@ -199,8 +200,9 @@ export function doMission(state: GameState, missionId: string, rng: Rng): Action
   state.missionCounts[mission.id] = (state.missionCounts[mission.id] || 0) + 1;
   if (mission.once) state.once[mission.id] = true;
   const mastery = applyMastery(state, mission.id, mission.level);
-  const leveled = grantXp(state, mission.xp);
-  const bits = [`${mission.name} pays ${cash > 0 ? `$${cash.toLocaleString('en-US')}` : 'in loot'}. +${mission.xp} XP.`];
+  const xp = xpGain(state, mission.xp);
+  const leveled = grantXp(state, xp);
+  const bits = [`${mission.name} pays ${cash > 0 ? `$${cash.toLocaleString('en-US')}` : 'in loot'}. +${xp} XP.`];
   if (gained.length) bits.push(`Took ${gained.join(', ')}.`);
   if (crewGained) bits.push(`+${crewGained} crew.`);
   if (turf) bits.push(`Turf sends +${turf} crew.`);
@@ -443,7 +445,8 @@ export function fight(state: GameState, rivalId: string, rng: Rng, viaHitList = 
     }
   }
 
-  const xpDelta = win ? Math.round(4 + rival.level * 1.2) : -Math.max(1, Math.round(rival.level * 0.5));
+  const baseXp = win ? Math.round(4 + rival.level * 1.2) : -Math.max(1, Math.round(rival.level * 0.5));
+  const xpDelta = baseXp > 0 ? xpGain(state, baseXp) : baseXp;
   let leveled = 0;
   if (xpDelta >= 0) leveled = grantXp(state, xpDelta);
   else state.xp = Math.max(0, state.xp + xpDelta);

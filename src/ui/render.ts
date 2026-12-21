@@ -20,6 +20,7 @@ import {
   timeUntil,
   winChance,
   withinBountyRange,
+  xpGain,
   xpToNext,
 } from '../game/formulas';
 import type { AreaId, Bounty, CrewMember, GameState, Item, Mission, PropertyDef, Rival } from '../game/types';
@@ -279,7 +280,7 @@ function missionCard(state: GameState, mission: Mission): string {
         <span class="lv">Lv ${mission.level}</span>
       </header>
       <p class="blurb">${esc(mission.blurb)}</p>
-      <p class="stats">${pay} · +${mission.xp} XP · ${mission.energy} energy${mission.failEnergy < mission.energy ? ` (${mission.failEnergy} if it fails)` : ''}</p>
+      <p class="stats">${pay} · +${xpGain(state, mission.xp)} XP · ${mission.energy} energy${mission.failEnergy < mission.energy ? ` (${mission.failEnergy} if it fails)` : ''}</p>
       <p class="needs">Needs ${esc(needs)} · ${mission.mob || 0} mob</p>
       ${extras.length ? `<p class="extras">${esc(extras.join(' · '))}</p>` : ''}
       <div class="cardfoot">
@@ -603,7 +604,7 @@ export function renderModal(state: GameState, ui: UiState): string {
           <button type="button" class="btn ${fast ? '' : 'ghost'}" data-act="pace" data-id="fast">Fast Solo</button>
           <button type="button" class="btn ${fast ? 'ghost' : ''}" data-act="pace" data-id="classic">Classic 2008</button>
         </div>
-        <p class="fine">Classic pace: energy ${formatPace(classic.energy)}, stamina ${formatPace(classic.stamina)}, health ${formatPace(classic.health)}, turf ${formatPace(classic.income)}.</p>
+        <p class="fine">Fast Solo pays 10× XP. Classic 2008 keeps the original XP. Classic pace: energy ${formatPace(classic.energy)}, stamina ${formatPace(classic.stamina)}, health ${formatPace(classic.health)}, turf ${formatPace(classic.income)}.</p>
         <button type="button" class="btn ghost" data-act="reset-ask">New family</button>
         <button type="button" class="btn ghost" data-act="close">Close</button>
       </div>
